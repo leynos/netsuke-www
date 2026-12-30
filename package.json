@@ -7,6 +7,6 @@
     "build": "node scripts/build-site.mjs"
   },
   "dependencies": {
-    "minisearch": "7.2.0"
+    "minisearch": "7.3.0"
   }
 }
