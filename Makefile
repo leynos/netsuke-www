@@ -11,7 +11,7 @@ MDTABLEFIX ?= mdtablefix
 MDTABLEFIX_SELECT = --git --include-untracked
 MDTABLEFIX_RULES = --wrap --renumber --breaks --ellipsis --fences
 
-.PHONY: dev check-fmt fmt lint spelling test
+.PHONY: dev check-fmt fmt lint spelling test yamllint actionlint
 
 TYPOS_CONFIG_BUILDER_VERSION ?= v0.1.4
 TYPOS_CONFIG_BUILDER = uv tool run --python 3.14 --from \
@@ -63,7 +63,7 @@ interrogate: ## Enforce complete Python docstring coverage
 	    exit 1; \
 	  fi
 
-lint:
+lint: yamllint actionlint
 	$(MAKE) --no-print-directory interrogate
 	$(NODE) scripts/lint-site.mjs
 	$(NODE) --check netsuke/assets/js/tailwind-config.js
@@ -82,3 +82,14 @@ test:
 # this target; untracked files are not checked.
 spelling: ## Enforce en-GB-oxendict spelling in prose
 	$(TYPOS_CONFIG_BUILDER) gate --repository .
+
+YAMLLINT ?= yamllint
+ACTIONLINT ?= actionlint
+
+# yamllint reads `.yamllint.yml`, which extends `.yamllint-estate.yml`, and
+# resolves that path against the working directory, so it runs from the root.
+yamllint: ## Lint every tracked YAML file strictly
+	git ls-files -z '*.yml' '*.yaml' | xargs -0 -r $(YAMLLINT) --strict --
+
+actionlint: ## Lint the GitHub Actions workflows, including their shell scripts
+	$(ACTIONLINT)
