@@ -58,6 +58,9 @@ Use the `Makefile` as the primary entry point for repository checks.
     configuration; CI lints Markdown with the pinned
     `DavidAnson/markdownlint-cli2-action` in `markdownlint.yml`.
 - `make lint`
+  - Runs `yamllint --strict` over every tracked YAML file and `actionlint` over
+    the workflows. These need yamllint 1.38.0, actionlint 1.7.12 and shellcheck
+    0.11.0, which CI installs through the shared `install-yaml-lint` action.
   - Runs `node scripts/lint-site.mjs`.
   - Verifies site links and fragments across the HTML source files.
   - Also runs `node --check` against the repository JavaScript files and build
